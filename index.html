@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 Tebak Judul Musik</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="[fonts.googleapis.com](https://fonts.googleapis.com)">
+    <link rel="preconnect" href="[fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+    <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
+    
+    <style>
+        /* ==================== CSS RESET & BASE ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #334155;
+            --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --radius: 16px;
+            --radius-sm: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Background Animation */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(16, 185, 129, 0.1) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* ==================== CONTAINER ==================== */
+        .container {
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+        }
+
+        /* ==================== SCREENS ==================== */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==================== CARD ==================== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        /* ==================== START SCREEN ==================== */
+        .start-screen {
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 64px;
+            margin-bottom: 16px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .features {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: var(--bg-dark);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .feature-icon {
+            font-size: 20px;
+        }
+
+        /* ==================== BUTTONS ==================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px 32px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .btn-icon {
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 20px;
+        }
+
+        .btn-play {
+            width: 80px;
+            height: 80px;
+            font-size: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-play:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-play.playing {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 8px 30px rgba(99, 102, 241, 0.5); }
+            50% { box-shadow: 0 8px 40px rgba(99, 102, 241, 0.8); }
+        }
+
+        /* ==================== GAME SCREEN ==================== */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .score-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, var(--success), #059669);
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .progress-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-dark);
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .timer-section {
+            margin-bottom: 24px;
+        }
+
+        .timer-bar-bg {
+            height: 8px;
+            background: var(--bg-dark);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .timer-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--warning));
+            border-radius: 4px;
+            transition: width 0.1s linear;
+        }
+
+        .timer-bar.warning {
+            background: linear-gradient(90deg, var(--warning), var(--error));
+        }
+
+        .timer-bar.danger {
+            background: var(--error);
+            animation: flash 0.5s infinite;
+        }
+
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .timer-text {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .player-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .music-visual {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4px;
+            height: 60px;
+            margin-bottom: 20px;
+        }
+
+        .bar {
+            width: 6px;
+            background: linear-gradient(to top, var(--primary), var(--secondary));
+            border-radius: 3px;
+            transition: height 0.1s ease;
+        }
+
+        .bar.animating {
+            animation: barAnimation 0.5s ease infinite;
+        }
+
+        @keyframes barAnimation {
+            0%, 100% { height: 20px; }
+            50% { height: 60px; }
+        }
+
+        .bar:nth-child(1) { animation-delay: 0s; }
+        .bar:nth-child(2) { animation-delay: 0.1s; }
+        .bar:nth-child(3) { animation-delay: 0.2s; }
+        .bar:nth-child(4) { animation-delay: 0.3s; }
+        .bar:nth-child(5) { animation-delay: 0.4s; }
+        .bar:nth-child(6) { animation-delay: 0.3s; }
+        .bar:nth-child(7) { animation-delay: 0.2s; }
+        .bar:nth-child(8) { animation-delay: 0.1s; }
+
+        .answer-section {
+            margin-bottom: 24px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 16px 20px;
+            font-family: inherit;
+            font-size: 16px;
+            background: var(--bg-dark);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+
+        .answer-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .answer-input.correct {
+            border-color: var(--success);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+        }
+
+        .answer-input.wrong {
+            border-color: var(--error);
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .attempts-info {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .attempts-info span {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .hint-section {
+            text-align: center;
+            margin-top: 16px;
+            padding: 12px;
+            background: var(--bg-dark);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .hint-section strong {
+            color: var(--primary-light);
+        }
+
+        /* ==================== FEEDBACK MODAL ==================== */
+        .feedback-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            padding: 20px;
+        }
+
+        .feedback-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .feedback-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 40px 32px;
+            text-align: center;
+            max-width: 360px;
+            width: 100%;
+            transform: scale(0.8);
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+
+        .feedback-overlay.show .feedback-card {
+            transform: scale(1);
+        }
+
+        .feedback-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .feedback-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .feedback-title.correct {
+            color: var(--success);
+        }
+
+        .feedback-title.wrong {
+            color: var(--error);
+        }
+
+        .feedback-title.timeout {
+            color: var(--warning);
+        }
+
+        .feedback-message {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .correct-answer {
+            padding: 12px 16px;
+            background: var(--bg-dark);
+            border-radius: var(--radius-sm);
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+        .correct-answer span {
+            color: var(--primary-light);
+            font-weight: 600;
+        }
+
+        /* ==================== RESULT SCREEN ==================== */
+        .result-screen {
+            text-align: center;
+        }
+
+        .result-icon {
+            font-size: 80px;
+            margin-bottom: 16px;
+        }
+
+        .result-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .result-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        .score-display {
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        .score-number {
+            font-size: 72px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .score-total {
+            font-size: 24px;
+            color: var(--text-muted);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            padding: 16px;
+            background: var(--bg-dark);
+            border-radius: var(--radius-sm);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-light);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .result-message {
+            padding: 16px;
+            background: var(--bg-dark);
+            border-radius: var(--radius-sm);
+            margin-bottom: 24px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .result-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* ==================== LOADING ==================== */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .loading-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 400px) {
+            .card {
+                padding: 24px 16px;
+            }
+
+            .title {
+                font-size: 24px;
+            }
+
+            .logo {
+                font-size: 48px;
+            }
+
+            .btn-play {
+                width: 70px;
+                height: 70px;
+                font-size: 28px;
+            }
+
+            .score-number {
+                font-size: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ==================== START SCREEN ==================== -->
+        <div id="startScreen" class="screen active">
+            <div class="card start-screen">
+                <div class="logo">🎵</div>
+                <h1 class="title">Tebak Judul Musik</h1>
+                <p class="subtitle">Uji pengetahuan musikmu!</p>
+                
+                <div class="features">
+                    <div class="feature">
+                        <span class="feature-icon">🎧</span>
+                        <span>Dengarkan potongan lagu 20 detik</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">⏱️</span>
+                        <span>30 detik untuk menebak setiap lagu</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">🎯</span>
+                        <span>3 kesempatan untuk setiap soal</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">🏆</span>
+                        <span>Kumpulkan skor setinggi mungkin!</span>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="startGame()">
+                    <span>🎮</span>
+                    <span>Mulai Game</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== GAME SCREEN ==================== -->
+        <div id="gameScreen" class="screen">
+            <div class="card">
+                <div class="game-header">
+                    <div class="score-badge">
+                        <span>⭐</span>
+                        <span id="currentScore">0</span>
+                    </div>
+                    <div class="progress-badge">
+                        <span>📝</span>
+                        <span id="questionProgress">1/10</span>
+                    </div>
+                </div>
+
+                <div class="timer-section">
+                    <div class="timer-bar-bg">
+                        <div id="timerBar" class="timer-bar" style="width: 100%"></div>
+                    </div>
+                    <div id="timerText" class="timer-text">⏱️ 30 detik tersisa</div>
+                </div>
+
+                <div class="player-section">
+                    <div class="music-visual" id="musicVisual">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </div>
+                    <button class="btn btn-icon btn-play" id="playBtn" onclick="togglePlay()">
+                        ▶️
+                    </button>
+                </div>
+
+                <div class="answer-section">
+                    <div class="input-group">
+                        <input 
+                            type="text" 
+                            id="answerInput" 
+                            class="answer-input" 
+                            placeholder="Ketik judul lagu di sini..."
+                            autocomplete="off"
+                            onkeypress="handleKeyPress(event)"
+                        >
+                    </div>
+                    <div id="attemptsInfo" class="attempts-info">
+                        Kesempatan tersisa: <span id="attemptsLeft">3</span>
+                    </div>
+                    <div id="hintSection" class="hint-section" style="display: none;">
+                        💡 Hint: <strong id="hintText"></strong>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="submitAnswer()">
+                    <span>✓</span>
+                    <span>Jawab</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== RESULT SCREEN ==================== -->
+        <div id="resultScreen" class="screen">
+            <div class="card result-screen">
+                <div id="resultIcon" class="result-icon">🏆</div>
+                <h2 id="resultTitle" class="result-title">Luar Biasa!</h2>
+                <p id="resultSubtitle" class="result-subtitle">Kamu berhasil menyelesaikan game!</p>
+
+                <div class="score-display">
+                    <span id="finalScore" class="score-number">0</span>
+                    <span id="totalQuestions" class="score-total">/ 10</span>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div id="correctAnswers" class="stat-value">0</div>
+                        <div class="stat-label">Jawaban Benar</div>
+                    </div>
+                    <div class="stat-card">
+                        <div id="wrongAnswers" class="stat-value">0</div>
+                        <div class="stat-label">Jawaban Salah</div>
+                    </div>
+                    <div class="stat-card">
+                        <div id="accuracy" class="stat-value">0%</div>
+                        <div class="stat-label">Akurasi</div>
+                    </div>
+                    <div class="stat-card">
+                        <div id="totalTime" class="stat-value">0s</div>
+                        <div class="stat-label">Total Waktu</div>
+                    </div>
+                </div>
+
+                <div id="resultMessage" class="result-message">
+                    Terus berlatih dan tingkatkan kemampuanmu!
+                </div>
+
+                <div class="result-buttons">
+                    <button class="btn btn-primary" onclick="restartGame()">
+                        <span>🔄</span>
+                        <span>Main Lagi</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="goToStart()">
+                        <span>🏠</span>
+                        <span>Kembali ke Menu</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FEEDBACK OVERLAY ==================== -->
+    <div id="feedbackOverlay" class="feedback-overlay">
+        <div class="feedback-card">
+            <div id="feedbackIcon" class="feedback-icon">✅</div>
+            <h3 id="feedbackTitle" class="feedback-title correct">Benar!</h3>
+            <p id="feedbackMessage" class="feedback-message">Kamu berhasil menebak dengan benar!</p>
+            <div id="correctAnswerBox" class="correct-answer" style="display: none;">
+                Jawaban yang benar: <span id="correctAnswerText"></span>
+            </div>
+            <button class="btn btn-primary" onclick="nextQuestion()">
+                <span>➡️</span>
+                <span id="feedbackBtnText">Lanjut</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== LOADING OVERLAY ==================== -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loader"></div>
+        <div class="loading-text">Memuat lagu...</div>
+    </div>
+
+    <!-- Hidden Audio Element -->
+    <audio id="audioPlayer" preload="auto"></audio>
+
+    <script>
+        // ==================== DATA LAGU ====================
+        // Menggunakan audio dari sumber bebas royalti
+        // Catatan: Ganti URL dengan file audio lokal atau link yang valid
+        const songs = [
+  {
+    title: "Mau Dibawa Kemana",
+    artist: "Armada",
+    audioUrl: "Armada - Mau Dibawa Kemana.mp3", // tambahkan file audio lokal di folder audio
+    hint: "Lagu hubungan kita ini mau kemana"
+  },
+  {
+    title: "AY",
+    artist: "Dbagindas",
+    audioUrl: "AY - d'Bagindas.mp3",
+    hint: "Lagu rindu Kekasih dari Dbagindas"
+  },
+  {
+    title: "Rabun Jauh",
+    artist: "Bernadya",
+    audioUrl: "Bernadya - Rabun Jauh.mp3",
+    hint: "Lagu yang cewe alif"
+  },
+  {
+    title: "Dan",
+    artist: "Sheila On 7",
+    audioUrl: "Sheila On 7 – Dan...  Lirik Lagu.mp3",
+    hint: "Lagu cinta mantap "
+  },
+  {
+    title: "Sebuah Kisah Klasik",
+    artist: "Sheila On 7",
+    audioUrl: "Sheila On 7 - Sebuah Kisah Klasik.mp3",
+    hint: "Lagu yang menceritakan kisah........"
+  },
+  {
+    title: "Bila Kau tidak disampingku",
+    artist: "Sheila on 7",
+    audioUrl: "Sheila On 7 - Bila Kau Tak Disampingku.mp3",
+    hint: "syedih sybel"
+  },
+  {
+    title: "Sesi potret",
+    artist: "Ari Lesmana",
+    audioUrl: "eńau feat. Ari Lesmana - Sesi Potret.mp3",
+    hint: "Anak Rantau"
+  },
+  {
+    title: "Manusia Biasa",
+    artist: "Yovie & Nuno",
+    audioUrl: "Yovie & Nuno - Manusia Biasa.mp3",
+    hint: "Sering di dengerin alif"
+  },
+  {
+    title: "Sampai Akhir Waktu",
+    artist: "Yovie & Nuno",
+    audioUrl: "Yovie & Nuno - Sampai Akhir Waktu.mp3",
+    hint: "Lagu yang biasa di TV"
+  },
+  {
+    title: "Kita Buat menyenangkan",
+    artist: "Benadya",
+    audioUrl: "Bernadya - Kita Buat Menyenangkan.mp3",
+    hint: "Cewek Bondol"
+  }
+];
+
+
+        // ==================== GAME STATE ====================
+        let gameState = {
+            currentQuestionIndex: 0,
+            score: 0,
+            attemptsLeft: 3,
+            timeLeft: 15,
+            timerInterval: null,
+            isPlaying: false,
+            shuffledSongs: [],
+            totalQuestions: 10,
+            correctCount: 0,
+            wrongCount: 0,
+            startTime: null,
+            questionStartTime: null
+        };
+
+        // ==================== DOM ELEMENTS ====================
+        const audioPlayer = document.getElementById('audioPlayer');
+        const playBtn = document.getElementById('playBtn');
+        const answerInput = document.getElementById('answerInput');
+        const timerBar = document.getElementById('timerBar');
+        const timerText = document.getElementById('timerText');
+        const musicVisual = document.getElementById('musicVisual');
+        const bars = musicVisual.querySelectorAll('.bar');
+
+        // ==================== UTILITY FUNCTIONS ====================
+        
+        /**
+         * Mengacak array menggunakan algoritma Fisher-Yates
+         */
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        /**
+         * Menampilkan screen tertentu
+         */
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        /**
+         * Menampilkan loading overlay
+         */
+        function showLoading(show) {
+            document.getElementById('loadingOverlay').classList.toggle('show', show);
+        }
+
+        /**
+         * Normalisasi jawaban untuk perbandingan
+         */
+        function normalizeAnswer(answer) {
+            return answer
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9\s]/g, '')
+                .replace(/\s+/g, ' ');
+        }
+
+        /**
+         * Memeriksa kesamaan jawaban dengan toleransi
+         */
+        function checkAnswer(userAnswer, correctAnswer) {
+            const normalizedUser = normalizeAnswer(userAnswer);
+            const normalizedCorrect = normalizeAnswer(correctAnswer);
+            
+            // Exact match
+            if (normalizedUser === normalizedCorrect) return true;
+            
+            // Partial match (minimal 80% kata cocok)
+            const userWords = normalizedUser.split(' ');
+            const correctWords = normalizedCorrect.split(' ');
+            
+            let matchCount = 0;
+            userWords.forEach(word => {
+                if (correctWords.some(cw => cw.includes(word) || word.includes(cw))) {
+                    matchCount++;
+                }
+            });
+            
+            const matchRatio = matchCount / Math.max(userWords.length, correctWords.length);
+            return matchRatio >= 0.7;
+        }
+
+        // ==================== GAME LOGIC ====================
+
+        /**
+         * Memulai game baru
+         */
+        function startGame() {
+            // Reset game state
+            gameState = {
+                currentQuestionIndex: 0,
+                score: 0,
+                attemptsLeft: 3,
+                timeLeft: 15,
+                timerInterval: null,
+                isPlaying: false,
+                shuffledSongs: shuffleArray(songs).slice(0, 10),
+                totalQuestions: 10,
+                correctCount: 0,
+                wrongCount: 0,
+                startTime: Date.now(),
+                questionStartTime: null
+            };
+
+            // Update UI
+            updateScoreDisplay();
+            updateProgressDisplay();
+            
+            // Pindah ke game screen
+            showScreen('gameScreen');
+            
+            // Load pertanyaan pertama
+            loadQuestion();
+        }
+
+        /**
+         * Memuat pertanyaan/lagu berikutnya
+         */
+        function loadQuestion() {
+            showLoading(true);
+            
+            const currentSong = gameState.shuffledSongs[gameState.currentQuestionIndex];
+            
+            // Reset state untuk pertanyaan baru
+            gameState.attemptsLeft = 3;
+            gameState.timeLeft = 15;
+            gameState.isPlaying = false;
+            gameState.questionStartTime = Date.now();
+            
+            // Reset UI
+            answerInput.value = '';
+            answerInput.classList.remove('correct', 'wrong');
+            answerInput.disabled = false;
+            document.getElementById('attemptsLeft').textContent = '3';
+            document.getElementById('hintSection').style.display = 'none';
+            playBtn.textContent = '▶️';
+            playBtn.classList.remove('playing');
+            stopMusicVisual();
+            
+            // Load audio
+            audioPlayer.src = currentSong.audioUrl;
+            audioPlayer.load();
+            
+            audioPlayer.oncanplaythrough = () => {
+                showLoading(false);
+                startTimer();
+            };
+            
+            audioPlayer.onerror = () => {
+                showLoading(false);
+                // Jika audio gagal dimuat, tetap lanjutkan game
+                console.warn('Audio failed to load, continuing game...');
+                startTimer();
+            };
+            
+            // Timeout jika audio terlalu lama
+            setTimeout(() => {
+                if (document.getElementById('loadingOverlay').classList.contains('show')) {
+                    showLoading(false);
+                    startTimer();
+                }
+            }, 5000);
+        }
+
+        /**
+         * Toggle play/pause audio
+         */
+        function togglePlay() {
+            if (gameState.isPlaying) {
+                audioPlayer.pause();
+                playBtn.textContent = '▶️';
+                playBtn.classList.remove('playing');
+                stopMusicVisual();
+            } else {
+                // Play hanya 5-10 detik
+                audioPlayer.currentTime = 0;
+                audioPlayer.play().catch(e => console.log('Audio play failed:', e));
+                playBtn.textContent = '⏸️';
+                playBtn.classList.add('playing');
+                startMusicVisual();
+                
+                // Stop setelah 8 detik
+                setTimeout(() => {
+                    if (gameState.isPlaying) {
+                        audioPlayer.pause();
+                        playBtn.textContent = '▶️';
+                        playBtn.classList.remove('playing');
+                        stopMusicVisual();
+                        gameState.isPlaying = false;
+                    }
+                }, 20000);
+            }
+            gameState.isPlaying = !gameState.isPlaying;
+        }
+
+        /**
+         * Animasi visualisasi musik
+         */
+        function startMusicVisual() {
+            bars.forEach(bar => bar.classList.add('animating'));
+        }
+
+        function stopMusicVisual() {
+            bars.forEach(bar => {
+                bar.classList.remove('animating');
+                bar.style.height = '20px';
+            });
+        }
+
+        /**
+         * Memulai timer countdown
+         */
+        function startTimer() {
+            clearInterval(gameState.timerInterval);
+            gameState.timeLeft = 30;
+            updateTimerDisplay();
+            
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                updateTimerDisplay();
+                
+                if (gameState.timeLeft <= 0) {
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        /**
+         * Update tampilan timer
+         */
+        function updateTimerDisplay() {
+            const percentage = (gameState.timeLeft / 30) * 100;
+            timerBar.style.width = `${percentage}%`;
+            timerText.textContent = `⏱️ ${gameState.timeLeft} detik tersisa`;
+            
+            // Ubah warna berdasarkan waktu tersisa
+            timerBar.classList.remove('warning', 'danger');
+            if (gameState.timeLeft <= 5) {
+                timerBar.classList.add('danger');
+            } else if (gameState.timeLeft <= 10) {
+                timerBar.classList.add('warning');
+            }
+        }
+
+        /**
+         * Handle timeout
+         */
+        function handleTimeout() {
+            clearInterval(gameState.timerInterval);
+            audioPlayer.pause();
+            stopMusicVisual();
+            gameState.wrongCount++;
+            
+            showFeedback('timeout');
+        }
+
+        /**
+         * Handle input keyboard
+         */
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                submitAnswer();
+            }
+        }
+
+        /**
+         * Submit jawaban
+         */
+        function submitAnswer() {
+            const userAnswer = answerInput.value.trim();
+            
+            if (!userAnswer) {
+                answerInput.focus();
+                return;
+            }
+            
+            const currentSong = gameState.shuffledSongs[gameState.currentQuestionIndex];
+            const isCorrect = checkAnswer(userAnswer, currentSong.title);
+            
+            if (isCorrect) {
+                // Jawaban benar
+                clearInterval(gameState.timerInterval);
+                audioPlayer.pause();
+                stopMusicVisual();
+                
+                gameState.score++;
+                gameState.correctCount++;
+                answerInput.classList.add('correct');
+                answerInput.disabled = true;
+                
+                updateScoreDisplay();
+                showFeedback('correct');
+            } else {
+                // Jawaban salah
+                gameState.attemptsLeft--;
+                document.getElementById('attemptsLeft').textContent = gameState.attemptsLeft;
+                
+                answerInput.classList.add('wrong');
+                setTimeout(() => answerInput.classList.remove('wrong'), 500);
+                
+                if (gameState.attemptsLeft <= 0) {
+                    // Kesempatan habis
+                    clearInterval(gameState.timerInterval);
+                    audioPlayer.pause();
+                    stopMusicVisual();
+                    gameState.wrongCount++;
+                    answerInput.disabled = true;
+                    
+                    showFeedback('wrong');
+                } else {
+                    // Masih ada kesempatan, tampilkan hint
+                    if (gameState.attemptsLeft === 1) {
+                        document.getElementById('hintSection').style.display = 'block';
+                        document.getElementById('hintText').textContent = currentSong.hint;
+                    }
+                    answerInput.value = '';
+                    answerInput.focus();
+                }
+            }
+        }
+
+        /**
+         * Menampilkan feedback
+         */
+        function showFeedback(type) {
+            const overlay = document.getElementById('feedbackOverlay');
+            const icon = document.getElementById('feedbackIcon');
+            const title = document.getElementById('feedbackTitle');
+            const message = document.getElementById('feedbackMessage');
+            const correctAnswerBox = document.getElementById('correctAnswerBox');
+            const correctAnswerText = document.getElementById('correctAnswerText');
+            const btnText = document.getElementById('feedbackBtnText');
+            
+            const currentSong = gameState.shuffledSongs[gameState.currentQuestionIndex];
+            const isLastQuestion = gameState.currentQuestionIndex >= gameState.totalQuestions - 1;
+            
+            if (type === 'correct') {
+                icon.textContent = '🎉';
+                title.textContent = 'Benar!';
+                title.className = 'feedback-title correct';
+                message.textContent = 'Kamu berhasil menebak dengan benar!';
+                correctAnswerBox.style.display = 'none';
+            } else if (type === 'wrong') {
+                icon.textContent = '😢';
+                title.textContent = 'Salah!';
+                title.className = 'feedback-title wrong';
+                message.textContent = 'Kesempatan habis. Coba lebih teliti ya!';
+                correctAnswerBox.style.display = 'block';
+                correctAnswerText.textContent = currentSong.title;
+            } else if (type === 'timeout') {
+                icon.textContent = '⏰';
+                title.textContent = 'Waktu Habis!';
+                title.className = 'feedback-title timeout';
+                message.textContent = 'Sayang sekali, waktumu sudah habis!';
+                correctAnswerBox.style.display = 'block';
+                correctAnswerText.textContent = currentSong.title;
+            }
+            
+            btnText.textContent = isLastQuestion ? 'Lihat Hasil' : 'Lanjut';
+            
+            overlay.classList.add('show');
+        }
+
+        /**
+         * Lanjut ke pertanyaan berikutnya
+         */
+        function nextQuestion() {
+            document.getElementById('feedbackOverlay').classList.remove('show');
+            
+            gameState.currentQuestionIndex++;
+            
+            if (gameState.currentQuestionIndex >= gameState.totalQuestions) {
+                // Game selesai
+                showResults();
+            } else {
+                // Lanjut ke pertanyaan berikutnya
+                updateProgressDisplay();
+                loadQuestion();
+            }
+        }
+
+        /**
+         * Update tampilan skor
+         */
+        function updateScoreDisplay() {
+            document.getElementById('currentScore').textContent = gameState.score;
+        }
+
+        /**
+         * Update tampilan progress
+         */
+        function updateProgressDisplay() {
+            document.getElementById('questionProgress').textContent = 
+                `${gameState.currentQuestionIndex + 1}/${gameState.totalQuestions}`;
+        }
+
+        /**
+         * Menampilkan hasil akhir
+         */
+        function showResults() {
+            clearInterval(gameState.timerInterval);
+            audioPlayer.pause();
+            
+            const totalTime = Math.round((Date.now() - gameState.startTime) / 1000);
+            const accuracy = Math.round((gameState.correctCount / gameState.totalQuestions) * 100);
+            
+            // Update UI hasil
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('totalQuestions').textContent = `/ ${gameState.totalQuestions}`;
+            document.getElementById('correctAnswers').textContent = gameState.correctCount;
+            document.getElementById('wrongAnswers').textContent = gameState.wrongCount;
+            document.getElementById('accuracy').textContent = `${accuracy}%`;
+            document.getElementById('totalTime').textContent = `${totalTime}s`;
+            
+            // Tentukan pesan dan icon berdasarkan skor
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultSubtitle = document.getElementById('resultSubtitle');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            if (accuracy >= 90) {
+                resultIcon.textContent = '🏆';
+                resultTitle.textContent = 'Luar Biasa!';
+                resultSubtitle.textContent = 'Kamu adalah master musik sejati!';
+                resultMessage.textContent = 'Wow! Pengetahuan musikmu sangat mengagumkan! Kamu berhasil menebak hampir semua lagu dengan benar. Terus pertahankan kemampuanmu!';
+            } else if (accuracy >= 70) {
+                resultIcon.textContent = '🌟';
+                resultTitle.textContent = 'Hebat!';
+                resultSubtitle.textContent = 'Kamu sangat mengenal musik!';
+                resultMessage.textContent = 'Bagus sekali! Kamu memiliki pengetahuan musik yang sangat baik. Sedikit latihan lagi dan kamu bisa jadi master!';
+            } else if (accuracy >= 50) {
+                resultIcon.textContent = '👍';
+                resultTitle.textContent = 'Bagus!';
+                resultSubtitle.textContent = 'Terus tingkatkan!';
+                resultMessage.textContent = 'Tidak buruk! Kamu sudah mengenal beberapa lagu dengan baik. Terus dengarkan lebih banyak musik untuk meningkatkan skormu!';
+            } else if (accuracy >= 30) {
+                resultIcon.textContent = '💪';
+                resultTitle.textContent = 'Lumayan!';
+                resultSubtitle.textContent = 'Jangan menyerah!';
+                resultMessage.textContent = 'Masih ada ruang untuk berkembang! Coba dengarkan lebih banyak lagu dan main lagi untuk meningkatkan kemampuanmu.';
+            } else {
+                resultIcon.textContent = '🎵';
+                resultTitle.textContent = 'Coba Lagi!';
+                resultSubtitle.textContent = 'Latihan membuat sempurna!';
+                resultMessage.textContent = 'Jangan berkecil hati! Setiap orang memulai dari awal. Dengarkan lebih banyak musik dan coba lagi. Kamu pasti bisa!';
+            }
+            
+            showScreen('resultScreen');
+        }
+
+        /**
+         * Restart game
+         */
+        function restartGame() {
+            startGame();
+        }
+
+        /**
+         * Kembali ke menu utama
+         */
+        function goToStart() {
+            clearInterval(gameState.timerInterval);
+            audioPlayer.pause();
+            showScreen('startScreen');
+        }
+
+        // ==================== AUDIO EVENT LISTENERS ====================
+        audioPlayer.addEventListener('ended', () => {
+            gameState.isPlaying = false;
+            playBtn.textContent = '▶️';
+            playBtn.classList.remove('playing');
+            stopMusicVisual();
+        });
+
+        // Prevent auto-refresh on mobile when scrolling
+        document.body.addEventListener('touchmove', (e) => {
+            if (e.target === document.body) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
